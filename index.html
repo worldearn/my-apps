@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Firebase Realtime Database Example</title>
+</head>
+<body>
+  <h1>Deposit & Withdraw Data</h1>
+
+  <label>User ID:</label><br />
+  <input type="text" id="userId" placeholder="Enter User ID" /><br /><br />
+
+  <label>Name:</label><br />
+  <input type="text" id="username" placeholder="Enter Name" /><br /><br />
+
+  <label>Deposit Amount:</label><br />
+  <input type="number" id="deposit" placeholder="Enter Deposit" /><br /><br />
+
+  <label>Withdraw Amount:</label><br />
+  <input type="number" id="withdraw" placeholder="Enter Withdraw" /><br /><br />
+
+  <button onclick="saveUserData()">Save Data</button>
+  <button onclick="getUserData()">Get Data</button>
+
+  <h3>Output:</h3>
+  <pre id="output"></pre>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"></script>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyChrC33vkaLQKPzHw6h3gtplI-8FIspf_o",
+      authDomain: "world-earning-said.firebaseapp.com",
+      databaseURL: "https://world-earning-said-default-rtdb.firebaseio.com",
+      projectId: "world-earning-said",
+      storageBucket: "world-earning-said.appspot.com",
+      messagingSenderId: "392723418481",
+      appId: "1:392723418481:web:54b30519df6ca5570abad0",
+      measurementId: "G-LRWD9VJW53"
+    };
+
+    // Initialize Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    function saveUserData() {
+      const userId = document.getElementById('userId').value.trim();
+      const name = document.getElementById('username').value.trim();
+      const deposit = document.getElementById('deposit').value.trim();
+      const withdraw = document.getElementById('withdraw').value.trim();
+
+      if (!userId || !name) {
+        alert('User ID र Name अनिवार्य छ');
+        return;
+      }
+
+      database.ref('users/' + userId).set({
+        username: name,
+        deposit: deposit,
+        withdraw: withdraw
+      }).then(() => {
+        alert('Data सफलतापूर्वक save भयो!');
+        clearInputs();
+      }).catch(error => {
+        alert('Error: ' + error.message);
+      });
+    }
+
+    function getUserData() {
+      const userId = document.getElementById('userId').value.trim();
+
+      if (!userId) {
+        alert('User ID अनिवार्य छ');
+        return;
+      }
+
+      database.ref('users/' + userId).once('value')
+        .then(snapshot => {
+          if (snapshot.exists()) {
+            document.getElementById('output').textContent = JSON.stringify(snapshot.val(), null, 2);
+          } else {
+            document.getElementById('output').textContent = 'User ID को डाटा भेटिएन।';
+          }
+        })
+        .catch(error => {
+          alert('Error: ' + error.message);
+        });
+    }
+
+    function clearInputs() {
+      document.getElementById('userId').value = '';
+      document.getElementById('username').value = '';
+      document.getElementById('deposit').value = '';
+      document.getElementById('withdraw').value = '';
+      document.getElementById('output').textContent = '';
+    }
+  </script>
+</body>
+</html>
